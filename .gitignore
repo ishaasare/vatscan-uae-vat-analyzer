@@ -1,0 +1,14 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+uploads/
+*.xlsx
+
+# Node
+frontend/vatscan-frontend/node_modules/
+frontend/vatscan-frontend/dist/
+
+# Mac
+.DS_Store

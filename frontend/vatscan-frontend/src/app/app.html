@@ -1,0 +1,107 @@
+<div class="container">
+  <div class="header">
+    <h1>🧾 VATScan</h1>
+    <p>UAE VAT Invoice Analyzer — Upload invoices to check compliance</p>
+  </div>
+
+  <div class="upload-section">
+    <div class="upload-box" (click)="fileInput.click()" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+      <input #fileInput type="file" multiple accept=".pdf" (change)="onFileSelected($event)" hidden>
+      <div class="upload-icon">📄</div>
+      <p class="upload-text">Click or drag & drop PDF invoices here</p>
+      <p class="upload-hint">Multiple files supported</p>
+    </div>
+
+    @if (selectedFiles.length > 0) {
+      <div class="selected-files">
+        <p><strong>Selected files:</strong></p>
+        @for (file of selectedFiles; track file.name) {
+          <span class="file-tag">{{ file.name }}</span>
+        }
+      </div>
+    }
+
+    <button class="analyze-btn" (click)="analyzeInvoices()" [disabled]="selectedFiles.length === 0 || loading">
+      {{ loading ? 'Analyzing...' : 'Analyze Invoices' }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>AI is analyzing your invoices...</p>
+    </div>
+  }
+
+  @if (results.length > 0 && !loading) {
+    <div class="results-section">
+      <div class="results-header">
+        <h2>Analysis Results</h2>
+        <button class="export-btn" (click)="exportExcel()">⬇ Export to Excel</button>
+      </div>
+
+      @for (item of results; track item.filename) {
+        <div class="invoice-card" [class.has-errors]="item.analysis.errors.length > 0">
+          <div class="card-header">
+            <span class="filename">📄 {{ item.filename }}</span>
+            <span class="status-badge" [class.ok]="item.analysis.errors.length === 0" [class.error]="item.analysis.errors.length > 0">
+              {{ item.analysis.errors.length === 0 ? '✅ Compliant' : '❌ ' + item.analysis.errors.length + ' Error(s)' }}
+            </span>
+          </div>
+
+          <div class="card-body">
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Invoice #</span>
+                <span class="value">{{ item.analysis.invoice_number || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Supplier</span>
+                <span class="value">{{ item.analysis.supplier_name || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Date</span>
+                <span class="value">{{ item.analysis.invoice_date || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Subtotal</span>
+                <span class="value">AED {{ item.analysis.subtotal || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">VAT</span>
+                <span class="value">AED {{ item.analysis.vat_amount || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Total</span>
+                <span class="value">AED {{ item.analysis.total || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">VAT %</span>
+                <span class="value" [class.vat-error]="item.analysis.vat_percentage !== 5">
+                  {{ item.analysis.vat_percentage || 'N/A' }}%
+                </span>
+              </div>
+              <div class="detail-item">
+                <span class="label">TRN</span>
+                <span class="value" [class.vat-error]="!item.analysis.trn_present">
+                  {{ item.analysis.trn_present ? item.analysis.trn_number : '❌ Missing' }}
+                </span>
+              </div>
+            </div>
+
+            @if (item.analysis.errors.length > 0) {
+              <div class="errors-box">
+                <p class="errors-title">⚠️ Compliance Errors:</p>
+                <ul>
+                  @for (error of item.analysis.errors; track error) {
+                    <li>{{ error }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
